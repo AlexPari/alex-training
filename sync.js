@@ -125,3 +125,12 @@ window.AlexSync=AlexSync;AlexSync.init();
  });
  new MutationObserver(mount).observe(document.getElementById('view'),{childList:true});mount();
 })();
+
+
+/* Display server-side Garmin scheduling without changing imported data. */
+(()=>{
+ const desc='Automatique · sommeil à 10 h, activités à 20 h (heure de Paris). Import manuel toujours disponible. Aucune modification des restrictions médicales.';
+ function format(label,s){if(!s)return label+' : première exécution en attente';let display=new Date(s.at).toLocaleString('fr-FR',{timeZone:'Europe/Paris',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});return label+' · '+display+' · '+(s.ok?(s.added===0?'à jour / aucune nouvelle donnée':s.added+' donnée(s) ajoutée(s)'):'échec, récupération manuelle possible')+(s.skipped?' · '+s.skipped+' activité(s) à vérifier (séance déjà saisie le '+s.date+')':'');}
+ function renderAuto(){const card=document.getElementById('garminCard');if(!card)return;const p=card.querySelector('p.small');if(p&&p.textContent!==desc)p.textContent=desc;const data=db.settings?.garminAuto||{};let status=card.querySelector('#garminAutoStatus');if(!status){status=document.createElement('p');status.id='garminAutoStatus';status.className='small';status.style.whiteSpace='pre-line';card.querySelector('#garminStatus').before(status);}const text=format('Sommeil (10 h)',data.sleep)+'\n'+format('Activités (20 h)',data.activities);if(status.textContent!==text)status.textContent=text;for(const h of document.querySelectorAll('#view .card h2'))if(h.textContent.trim()==='Garmin')h.closest('.card')?.remove();}
+ new MutationObserver(renderAuto).observe(document.getElementById('view'),{childList:true,subtree:true});renderAuto();
+})();
